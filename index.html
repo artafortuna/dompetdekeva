@@ -84,9 +84,46 @@
 </div>
 
 <script>
-    let wallets = JSON.parse(localStorage.getItem('wallets')) || [];
-    let history = JSON.parse(localStorage.getItem('history')) || [];
+    let wallets = [];
+    let history = [];
     let currentImg = null;
+    let db;
+
+    // --- SETUP INDEXEDDB ---
+    const request = indexedDB.open("DompetDekEvaDB", 1);
+
+    request.onupgradeneeded = e => {
+        db = e.target.result;
+        if (!db.objectStoreNames.contains('store')) {
+            db.createObjectStore('store');
+        }
+    };
+
+    request.onsuccess = e => {
+        db = e.target.result;
+        const tx = db.transaction('store', 'readonly');
+        const store = tx.objectStore('store');
+        
+        const reqWallets = store.get('wallets');
+        reqWallets.onsuccess = () => {
+            if (reqWallets.result) wallets = reqWallets.result;
+            
+            const reqHistory = store.get('history');
+            reqHistory.onsuccess = () => {
+                if (reqHistory.result) history = reqHistory.result;
+                updateUI(); // Load tampilan setelah data berhasil ditarik dari IndexedDB
+            };
+        };
+    };
+
+    function saveToDB() {
+        if (!db) return;
+        const tx = db.transaction('store', 'readwrite');
+        const store = tx.objectStore('store');
+        store.put(wallets, 'wallets');
+        store.put(history, 'history');
+    }
+    // -----------------------
 
     function toggleTheme() {
         const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -109,8 +146,8 @@
     }
 
     function updateUI() {
-        localStorage.setItem('wallets', JSON.stringify(wallets));
-        localStorage.setItem('history', JSON.stringify(history));
+        saveToDB(); // Otomatis simpan ke IndexedDB setiap ada perubahan UI
+        
         const total = wallets.reduce((sum, w) => sum + w.balance, 0);
         document.getElementById('totalAll').innerText = `Total Saldo: Rp ${total.toLocaleString('id-ID')}`;
         const monthFilter = document.getElementById('filterMonth').value;
@@ -188,7 +225,6 @@
     function editWallet(i) { const n = prompt("Ganti nama:", wallets[i].name); if(n) { wallets[i].name = n; updateUI(); } }
     function deleteWallet(i) { if(confirm("Yakin hapus dompet ini? Semua data akan hilang!")) { history = history.filter(h=>h.walletIdx !== i); wallets.splice(i, 1); updateUI(); } }
 
-    updateUI();
 </script>
 </body>
 </html>
