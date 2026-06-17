@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>🌸 Dompet Dek Eva 🌸</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --main-pink: #FF85A1; --soft-pink: #FFC2D1; --bg-pink: #FFE5EC; --dark-pink: #FB6F92; --text-color: #7A4955; --border-color: #FFB3C1; --card-bg: #fff; }
+        [data-theme='dark'] { --main-pink: #d64966; --soft-pink: #8c2f45; --bg-pink: #2a1b1f; --dark-pink: #ff85a1; --text-color: #fce4ec; --border-color: #59353f; --card-bg: #3d2c30; }
+        * { box-sizing: border-box; font-family: 'Fredoka', sans-serif; transition: background 0.3s, color 0.3s; }
+        body { background-color: var(--bg-pink); padding: 20px; color: var(--text-color); }
+        .container { max-width: 800px; margin: auto; background: var(--card-bg); padding: 30px; border-radius: 40px; border: 6px solid var(--soft-pink); box-shadow: 0 10px 0 var(--soft-pink); }
+        h1 { text-align: center; font-size: 2.5rem; color: var(--dark-pink); margin-bottom: 10px; }
+        .wallet-title { font-size: 1.6rem; color: var(--dark-pink); border-bottom: 3px solid var(--soft-pink); padding-bottom: 5px; margin-bottom: 10px; display: block; }
+        #totalAll { text-align: center; font-weight: 600; font-size: 1.8rem; margin-bottom: 25px; background: var(--bg-pink); color: var(--dark-pink); padding: 20px; border-radius: 30px; border: 3px dashed var(--main-pink); }
+        .rekap-box { background: var(--bg-pink); padding: 15px; border-radius: 20px; margin-bottom: 20px; font-weight: bold; }
+        input, select { width: 100%; padding: 15px; margin: 10px 0; border: 3px solid var(--bg-pink); border-radius: 20px; font-size: 1.1rem; color: var(--text-color); background: var(--card-bg); }
+        button { width: 100%; padding: 15px; background: var(--main-pink); color: white; border: none; border-radius: 25px; font-size: 1.2rem; font-weight: 600; cursor: pointer; box-shadow: 0 6px 0 var(--dark-pink); }
+        
+        .btn-action { padding: 8px 12px; margin: 2px; border-radius: 8px; border: none; cursor: pointer; font-size: 1rem; font-weight: bold; display: inline-block; vertical-align: middle; }
+        .btn-edit { background: #ffd6ff; color: #7A4955; border: 1px solid var(--main-pink); }
+        .btn-delete { background: #FF4D6D; color: white; border: 1px solid #C9184A; }
+        .btn-theme { padding: 5px 10px; border-radius: 50%; font-size: 1rem; width: auto; cursor: pointer; background: var(--soft-pink); }
+        
+        /* Tabel & Scroll */
+        .table-wrapper { width: 100%; overflow-x: auto; margin-top: 15px; }
+        table { width: 100%; min-width: 600px; border-collapse: collapse; table-layout: auto; }
+        th { background-color: var(--main-pink); color: white; padding: 10px 5px; text-align: center; font-size: 0.95rem; }
+        td { padding: 10px 5px; border: 1px solid var(--border-color); text-align: center; word-wrap: break-word; font-size: 0.95rem; vertical-align: middle; }
+        .date-cell { line-height: 1.2; display: block; font-weight: bold; font-size: 0.9rem; }
+        
+        .wallet-card { border: 4px solid var(--bg-pink); padding: 25px; margin-top: 25px; border-radius: 30px; background: var(--card-bg); }
+        .tx-img { width: 40px; height: 40px; object-fit: cover; cursor: pointer; border: 2px solid var(--soft-pink); border-radius: 8px; }
+        .footer { text-align: center; margin-top: 40px; color: var(--soft-pink); font-size: 0.9rem; font-weight: 600; }
+        .modal { display: none; position: fixed; z-index: 1000; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; }
+        .modal img { max-width: 90%; max-height: 90%; border-radius: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌸 Dompet Dek Eva 🌸</h1>
+    <div id="totalAll">Total Saldo: Rp 0</div>
+
+    <div class="rekap-box">
+        📊 Rekap Data:
+        <input type="month" id="filterMonth" onchange="updateUI()">
+        <div id="rekapStats">Uang Masuk: Rp 0 | Uang Keluar: Rp 0</div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h3>🎀 Tambah Dompet</h3>
+        <button class="btn-theme" onclick="toggleTheme()">🌓</button>
+    </div>
+    <input type="text" id="walletName" placeholder="Nama Dompet">
+    <button onclick="addWallet()">✨ Tambah Dompet ✨</button>
+
+    <hr>
+    
+    <h3>📝 Catat Transaksi</h3>
+    <input type="hidden" id="editTxId">
+    <select id="walletSelect"></select>
+    <input type="date" id="date">
+    <input type="text" id="desc" placeholder="Keterangan">
+    <input type="number" id="amount" placeholder="Jumlah (Rp)">
+    <select id="type">
+        <option value="income">🍭 Pemasukan</option>
+        <option value="expense">🍩 Pengeluaran</option>
+    </select>
+    <input type="file" id="imgUpload" accept="image/*">
+    <div id="previewImgContainer" style="display:none; text-align:center;">
+        <img id="previewImg" style="width:100px; border-radius: 15px;">
+        <button onclick="removeImg()" style="background:#FF4D6D; border:none; padding:5px; color:white; border-radius:10px;">Hapus Foto</button>
+    </div>
+    <button onclick="saveTransaction()" id="saveBtn">💖 Simpan Catatan 💖</button>
+
+    <div id="walletList"></div>
+    
+    <div class="footer">© 2026 PT Arta Makmur Jaya Sentosa. All Rights Reserved.</div>
+</div>
+
+<div id="imageModal" class="modal" onclick="this.style.display='none'">
+    <img id="fullImg">
+</div>
+
+<script>
+    let wallets = JSON.parse(localStorage.getItem('wallets')) || [];
+    let history = JSON.parse(localStorage.getItem('history')) || [];
+    let currentImg = null;
+
+    function toggleTheme() {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+    }
+
+    function showFullImg(src) { document.getElementById('fullImg').src = src; document.getElementById('imageModal').style.display = 'flex'; }
+
+    document.getElementById('imgUpload').onchange = e => {
+        const reader = new FileReader();
+        reader.onload = () => { currentImg = reader.result; document.getElementById('previewImg').src = currentImg; document.getElementById('previewImgContainer').style.display = 'block'; };
+        reader.readAsDataURL(e.target.files[0]);
+    };
+
+    function removeImg() { currentImg = null; document.getElementById('imgUpload').value = ''; document.getElementById('previewImgContainer').style.display = 'none'; }
+    
+    function formatTwoLines(d) { 
+        const parts = d.split('-'); 
+        return `<span class="date-cell">${parts[2]}/${parts[1]}<br>${parts[0]}</span>`;
+    }
+
+    function updateUI() {
+        localStorage.setItem('wallets', JSON.stringify(wallets));
+        localStorage.setItem('history', JSON.stringify(history));
+        const total = wallets.reduce((sum, w) => sum + w.balance, 0);
+        document.getElementById('totalAll').innerText = `Total Saldo: Rp ${total.toLocaleString('id-ID')}`;
+        const monthFilter = document.getElementById('filterMonth').value;
+        let totalMasuk = 0, totalKeluar = 0;
+        const walletList = document.getElementById('walletList');
+        const walletSelect = document.getElementById('walletSelect');
+        walletList.innerHTML = ''; walletSelect.innerHTML = '<option value="">-- Pilih Dompet --</option>';
+
+        wallets.forEach((w, wIndex) => {
+            let wHistory = history.filter(h => h.walletIdx === wIndex);
+            if (monthFilter) wHistory = wHistory.filter(h => h.date.startsWith(monthFilter));
+            wHistory.forEach(h => { if(h.type === 'income') totalMasuk += h.amount; else totalKeluar += h.amount; });
+
+            walletList.innerHTML += `
+                <div class="wallet-card">
+                    <span class="wallet-title">🍓 ${w.name} (Rp ${w.balance.toLocaleString('id-ID')})</span>
+                    <button onclick="editWallet(${wIndex})" class="btn-action btn-edit">Ubah Nama</button>
+                    <button onclick="deleteWallet(${wIndex})" class="btn-action btn-delete">Hapus Dompet</button>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Tgl</th><th>Ket.</th><th>Uang Masuk</th><th>Uang Keluar</th><th>Struk Nota</th><th>Aksi</th></tr></thead>
+                            <tbody>
+                                ${wHistory.map(h => `<tr>
+                                <td>${formatTwoLines(h.date)}</td>
+                                <td>${h.desc}</td>
+                                <td>${h.type==='income'?h.amount.toLocaleString():'-'}</td>
+                                <td>${h.type==='expense'?h.amount.toLocaleString():'-'}</td>
+                                <td>${h.img ? `<img src="${h.img}" class="tx-img" onclick="showFullImg('${h.img}')">` : '-'}</td>
+                                <td><button onclick="editTx(${h.id})" class="btn-action btn-edit">✏️</button><button onclick="deleteTx(${h.id})" class="btn-action btn-delete">🗑️</button></td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+            walletSelect.innerHTML += `<option value="${wIndex}">${w.name}</option>`;
+        });
+        document.getElementById('rekapStats').innerText = `Uang Masuk: Rp ${totalMasuk.toLocaleString('id-ID')} | Uang Keluar: Rp ${totalKeluar.toLocaleString('id-ID')}`;
+    }
+
+    function saveTransaction() {
+        const editId = document.getElementById('editTxId').value;
+        const walletIdx = parseInt(document.getElementById('walletSelect').value);
+        const date = document.getElementById('date').value;
+        const desc = document.getElementById('desc').value;
+        const amount = parseFloat(document.getElementById('amount').value);
+        const type = document.getElementById('type').value;
+        if(isNaN(walletIdx) || !date || !desc || isNaN(amount)) return alert("Isi semua data ya~");
+        
+        if(editId) {
+            const oldTx = history.find(h => h.id == editId);
+            if(oldTx.type === 'income') wallets[oldTx.walletIdx].balance -= oldTx.amount; else wallets[oldTx.walletIdx].balance += oldTx.amount;
+            const index = history.findIndex(h => h.id == editId);
+            history[index] = {id: parseInt(editId), walletIdx, date, desc, amount, type, img: currentImg};
+        } else { history.push({id: Date.now(), walletIdx, date, desc, amount, type, img: currentImg}); }
+        
+        if(type === 'income') wallets[walletIdx].balance += amount; else wallets[walletIdx].balance -= amount;
+        document.getElementById('editTxId').value = ''; removeImg(); updateUI();
+    }
+
+    function editTx(id) {
+        const tx = history.find(h => h.id === id);
+        document.getElementById('editTxId').value = tx.id;
+        document.getElementById('walletSelect').value = tx.walletIdx;
+        document.getElementById('date').value = tx.date;
+        document.getElementById('desc').value = tx.desc;
+        document.getElementById('amount').value = tx.amount;
+        document.getElementById('type').value = tx.type;
+        currentImg = tx.img;
+        if(tx.img) { document.getElementById('previewImg').src = tx.img; document.getElementById('previewImgContainer').style.display = 'block'; }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteTx(id) { if(confirm("Yakin hapus data ini?")) { const tx = history.find(h => h.id === id); if(tx.type === 'income') wallets[tx.walletIdx].balance -= tx.amount; else wallets[tx.walletIdx].balance += tx.amount; history = history.filter(h => h.id !== id); updateUI(); } }
+    function addWallet() { const name = document.getElementById('walletName').value; if(name) { wallets.push({name, balance: 0}); updateUI(); } }
+    function editWallet(i) { const n = prompt("Ganti nama:", wallets[i].name); if(n) { wallets[i].name = n; updateUI(); } }
+    function deleteWallet(i) { if(confirm("Yakin hapus dompet ini? Semua data akan hilang!")) { history = history.filter(h=>h.walletIdx !== i); wallets.splice(i, 1); updateUI(); } }
+
+    updateUI();
+</script>
+</body>
+</html>
